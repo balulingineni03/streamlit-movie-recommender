@@ -62,6 +62,29 @@ if not os.path.exists(SIMILARITY_FILE_PATH):
 # --- Load Data ---
 movies_dict = pickle.load(open(MOVIES_FILE_PATH, 'rb'))
 movies = pd.DataFrame(movies_dict)
+# ... your code to download the file ...
+if not os.path.exists(SIMILARITY_FILE_PATH):
+    download_file(SIMILARITY_FILE_URL, SIMILARITY_FILE_PATH)
+
+# --- ADD THIS TEMPORARY DEBUGGING BLOCK ---
+st.warning("--- DEBUGGING INFO ---")
+try:
+    file_size = os.path.getsize(SIMILARITY_FILE_PATH)
+    st.text(f"File Size: {file_size / 1024 / 1024:.2f} MB")
+    
+    with open(SIMILARITY_FILE_PATH, 'rb') as f:
+        first_200_bytes = f.read(200)
+    
+    st.text("First 200 bytes of the downloaded file:")
+    st.code(first_200_bytes)
+except Exception as e:
+    st.error(f"Error reading the file for debug: {e}")
+st.warning("--- END DEBUGGING ---")
+# --- REMOVE THIS BLOCK AFTER YOU SOLVE THE ERROR ---
+
+
+# This is the original line that is failing
+similarity = pickle.load(open(SIMILARITY_FILE_PATH, 'rb'))
 similarity = pickle.load(open(SIMILARITY_FILE_PATH, 'rb'))
 
 # --- Streamlit UI ---
@@ -80,4 +103,5 @@ if st.button('Recommend'):
                     st.text(names[i])
 
                     st.image(posters[i])
+
 
