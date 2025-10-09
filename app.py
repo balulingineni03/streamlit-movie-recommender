@@ -51,7 +51,7 @@ def recommend(movie):
     return recommended_movies, recommended_movies_posters
 
 # --- File URLs and Paths ---
-SIMILARITY_FILE_URL = "https://drive.google.com/uc?export=download&id=YOUR_FILE_ID_HERE" # <-- PASTE YOUR LINK ID HERE
+SIMILARITY_FILE_URL = "https://drive.google.com/uc?export=download&id=1yxfHXYKdhpV5be0H4Fiq1zsUiYr-Y7cw" # <-- PASTE YOUR LINK ID HERE
 SIMILARITY_FILE_PATH = "similarity.pkl"
 MOVIES_FILE_PATH = "movies_with_ids.pkl" # This file is small, keep it in GitHub
 
@@ -78,4 +78,5 @@ if st.button('Recommend'):
             for i in range(5):
                 with cols[i]:
                     st.text(names[i])
+
                     st.image(posters[i])
