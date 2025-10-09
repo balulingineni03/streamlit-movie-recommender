@@ -45,8 +45,8 @@ def recommend(movie, movies_df, similarity_matrix):
     return recommended_movies, recommended_movies_posters
 
 # --- File URLs and Paths from GitHub Releases ---
-MOVIES_URL = "https://github.com/balulingineni03/streamlit-movie-recommender/releases/download/v1.0/movies_with_ids.1.pkl" # <-- PASTE YOUR LINK HERE
-SIMILARITY_URL = "https://github.com/balulingineni03/streamlit-movie-recommender/releases/download/v1.0/similarity.2.pkl" # <-- PASTE YOUR LINK HERE
+MOVIES_URL = x # <-- PASTE YOUR LINK HERE
+SIMILARITY_URL ="https://github.com/balulingineni03/streamlit-movie-recommender/releases/download/v1.0/similarity.2.pkl"
 
 MOVIES_FILE_PATH = "movies_with_ids.pkl"
 SIMILARITY_FILE_PATH = "similarity.pkl"
@@ -75,3 +75,4 @@ if st.button('Recommend'):
                 with cols[i]:
                     st.text(names[i])
                     st.image(posters[i])
+
