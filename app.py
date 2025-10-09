@@ -85,7 +85,7 @@ st.warning("--- END DEBUGGING ---")
 
 # This is the original line that is failing
 
-similarity = pickle.load(open(SIMILARITY_FILE_PATH, 'rb'))
+
 
 # --- Streamlit UI ---
 st.title('Movie Recommender System')
@@ -103,6 +103,7 @@ if st.button('Recommend'):
                     st.text(names[i])
 
                     st.image(posters[i])
+
 
 
 
