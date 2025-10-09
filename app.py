@@ -4,24 +4,49 @@ import pandas as pd
 import requests
 import os
 
-def download_file(url, filename):
-    """Downloads a file from a URL and shows a progress bar."""
-    with st.spinner(f'Downloading {filename}... This may take a moment.'):
-        response = requests.get(url, stream=True)
-        total_size = int(response.headers.get('content-length', 0))
-        block_size = 1024  # 1 Kibibyte
-        progress_bar = st.progress(0)
-        
-        with open(filename, 'wb') as file:
-            for data in response.iter_content(block_size):
-                progress_bar.progress(min(1.0, file.tell() / total_size if total_size > 0 else 0))
-                file.write(data)
-        progress_bar.progress(1.0)
+def download_file_from_google_drive(id, destination):
+    """
+    Downloads a large file from Google Drive, handling the virus scan warning.
+    """
+    URL = "https://docs.google.com/uc?export=download"
+
+    with st.spinner(f'Downloading {destination}... This is a large file and may take a few moments.'):
+        session = requests.Session()
+
+        response = session.get(URL, params={'id': id}, stream=True)
+        token = get_confirm_token(response)
+
+        if token:
+            params = {'id': id, 'confirm': token}
+            response = session.get(URL, params=params, stream=True)
+
+        save_response_content(response, destination)
+
+def get_confirm_token(response):
+    for key, value in response.cookies.items():
+        if key.startswith('download_warning'):
+            return value
+    return None
+
+def save_response_content(response, destination):
+    CHUNK_SIZE = 32768
+    total_size = int(response.headers.get('content-length', 0))
+    progress_bar = st.progress(0)
+    
+    with open(destination, "wb") as f:
+        bytes_downloaded = 0
+        for chunk in response.iter_content(CHUNK_SIZE):
+            if chunk: # filter out keep-alive new chunks
+                f.write(chunk)
+                bytes_downloaded += len(chunk)
+                progress_bar.progress(min(1.0, bytes_downloaded / total_size if total_size > 0 else 0))
+    progress_bar.progress(1.0)
+
 
 def fetch_poster_omdb(imdb_id):
-    # This function remains the same as before
+    # This function remains the same
     imdb_id_str = str(imdb_id).zfill(7)
-    api_key = "669ee777"
+    api_key = "669ee777" # Make sure your key is here
     url = f"http://www.omdbapi.com/?i=tt{imdb_id_str}&apikey={api_key}"
     try:
         response = requests.get(url)
@@ -35,7 +60,7 @@ def fetch_poster_omdb(imdb_id):
 
 
 def recommend(movie):
-    # This function remains the same as before
+    # This function remains the same
     try:
         movie_index = movies[movies['title'] == movie].index[0]
     except IndexError:
@@ -50,42 +75,21 @@ def recommend(movie):
         recommended_movies_posters.append(fetch_poster_omdb(movie_details.imdbId))
     return recommended_movies, recommended_movies_posters
 
-# --- File URLs and Paths ---
-SIMILARITY_FILE_URL = "https://drive.google.com/uc?export=download&id=14jV6ijNbcq3GoVtYh9eXvinqiAlNbLYK" # <-- PASTE YOUR LINK ID HERE
+# --- File IDs and Paths ---
+# You only need the File ID from your shareable link
+SIMILARITY_FILE_ID = "14jV6ijNbcq3GoVtYh9eXvinqiAlNbLYK" # <-- PASTE YOUR FILE ID HERE
 SIMILARITY_FILE_PATH = "similarity.pkl"
-MOVIES_FILE_PATH = "movies_with_ids.pkl" # This file is small, keep it in GitHub
+MOVIES_FILE_PATH = "movies_with_ids.pkl"
 
 # --- Download the large file if it doesn't exist ---
 if not os.path.exists(SIMILARITY_FILE_PATH):
-    download_file(SIMILARITY_FILE_URL, SIMILARITY_FILE_PATH)
+    download_file_from_google_drive(SIMILARITY_FILE_ID, SIMILARITY_FILE_PATH)
 
 # --- Load Data ---
+# These must be loaded AFTER the download check
 movies_dict = pickle.load(open(MOVIES_FILE_PATH, 'rb'))
 movies = pd.DataFrame(movies_dict)
-# ... your code to download the file ...
-if not os.path.exists(SIMILARITY_FILE_PATH):
-    download_file(SIMILARITY_FILE_URL, SIMILARITY_FILE_PATH)
-
-# --- ADD THIS TEMPORARY DEBUGGING BLOCK ---
-st.warning("--- DEBUGGING INFO ---")
-try:
-    file_size = os.path.getsize(SIMILARITY_FILE_PATH)
-    st.text(f"File Size: {file_size / 1024 / 1024:.2f} MB")
-    
-    with open(SIMILARITY_FILE_PATH, 'rb') as f:
-        first_200_bytes = f.read(200)
-    
-    st.text("First 200 bytes of the downloaded file:")
-    st.code(first_200_bytes)
-except Exception as e:
-    st.error(f"Error reading the file for debug: {e}")
-st.warning("--- END DEBUGGING ---")
-# --- REMOVE THIS BLOCK AFTER YOU SOLVE THE ERROR ---
-
-
-# This is the original line that is failing
-
-
+similarity = pickle.load(open(SIMILARITY_FILE_PATH, 'rb'))
 
 # --- Streamlit UI ---
 st.title('Movie Recommender System')
@@ -101,9 +105,4 @@ if st.button('Recommend'):
             for i in range(5):
                 with cols[i]:
                     st.text(names[i])
-
                     st.image(posters[i])
-
-
-
-
