@@ -79,7 +79,7 @@ def recommend(movie):
 # You only need the File ID from your shareable link
 SIMILARITY_FILE_ID = "1w_9ia2zYcK4pG9I08ItwHlJaovlHYT7b"
 # <-- PASTE YOUR FILE ID HERE
-SIMILARITY_FILE_PATH = "test.pkl"
+SIMILARITY_FILE_PATH = "similarity .pkl"
 MOVIES_FILE_PATH = "movies_with_ids.pkl"
 
 # --- Download the large file if it doesn't exist ---
@@ -108,6 +108,7 @@ if st.button('Recommend'):
                 with cols[i]:
                     st.text(names[i])
                     st.image(posters[i])
+
 
 
 
