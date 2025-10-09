@@ -89,7 +89,7 @@ if not os.path.exists(SIMILARITY_FILE_PATH):
 # These must be loaded AFTER the download check
 movies_dict = pickle.load(open(MOVIES_FILE_PATH, 'rb'))
 movies = pd.DataFrame(movies_dict)
-similarity = pickle.load(open(14jV6ijNbcq3GoVtYh9eXvinqiAlNbLYK, 'rb'))
+similarity = pickle.load(open("14jV6ijNbcq3GoVtYh9eXvinqiAlNbLYK", 'rb'))
 
 # --- Streamlit UI ---
 st.title('Movie Recommender System')
@@ -106,4 +106,5 @@ if st.button('Recommend'):
                 with cols[i]:
                     st.text(names[i])
                     st.image(posters[i])
+
 
