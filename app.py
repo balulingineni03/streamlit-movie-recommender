@@ -4,44 +4,14 @@ import pandas as pd
 import requests
 import os
 
-def download_file_from_google_drive(id, destination):
-    """
-    Downloads a large file from Google Drive, handling the virus scan warning.
-    """
-    URL = "https://docs.google.com/uc?export=download"
-
-    with st.spinner(f'Downloading {destination}... This is a large file and may take a few moments.'):
-        session = requests.Session()
-
-        response = session.get(URL, params={'id': id}, stream=True)
-        token = get_confirm_token(response)
-
-        if token:
-            params = {'id': id, 'confirm': token}
-            response = session.get(URL, params=params, stream=True)
-
-        save_response_content(response, destination)
-
-def get_confirm_token(response):
-    for key, value in response.cookies.items():
-        if key.startswith('download_warning'):
-            return value
-    return None
-
-def save_response_content(response, destination):
-    CHUNK_SIZE = 32768
-    total_size = int(response.headers.get('content-length', 0))
-    progress_bar = st.progress(0)
-    
-    with open(destination, "wb") as f:
-        bytes_downloaded = 0
-        for chunk in response.iter_content(CHUNK_SIZE):
-            if chunk: # filter out keep-alive new chunks
-                f.write(chunk)
-                bytes_downloaded += len(chunk)
-                progress_bar.progress(min(1.0, bytes_downloaded / total_size if total_size > 0 else 0))
-    progress_bar.progress(1.0)
-
+@st.cache_resource
+def download_file(url, filename):
+    """A simple function to download a file and cache it."""
+    if not os.path.exists(filename):
+        with st.spinner(f'Downloading {filename}...'):
+            response = requests.get(url)
+            with open(filename, 'wb') as f:
+                f.write(response.content)
 
 def fetch_poster_omdb(imdb_id):
     # This function remains the same
@@ -58,39 +28,36 @@ def fetch_poster_omdb(imdb_id):
         pass
     return "https://via.placeholder.com/500x750.png?text=Poster+Not+Available"
 
-
-def recommend(movie):
+def recommend(movie, movies_df, similarity_matrix):
     # This function remains the same
     try:
-        movie_index = movies[movies['title'] == movie].index[0]
+        movie_index = movies_df[movies_df['title'] == movie].index[0]
     except IndexError:
         st.error("Movie not found. Please select another.")
         return [], []
-    distances = similarity[movie_index]
+    distances = similarity_matrix[movie_index]
     movies_list = sorted(list(enumerate(distances)), reverse=True, key=lambda x: x[1])[1:6]
     recommended_movies, recommended_movies_posters = [], []
     for i in movies_list:
-        movie_details = movies.iloc[i[0]]
+        movie_details = movies_df.iloc[i[0]]
         recommended_movies.append(movie_details.title)
         recommended_movies_posters.append(fetch_poster_omdb(movie_details.imdbId))
     return recommended_movies, recommended_movies_posters
 
-# --- File IDs and Paths ---
-# You only need the File ID from your shareable link
-SIMILARITY_FILE_ID = "1w_9ia2zYcK4pG9I08ItwHlJaovlHYT7b"
-# <-- PASTE YOUR FILE ID HERE
-SIMILARITY_FILE_PATH = "test.pkl"
-MOVIES_FILE_PATH = "movies_with_ids.pkl"
+# --- File URLs and Paths from GitHub Releases ---
+MOVIES_URL = "https://github.com/balulingineni03/streamlit-movie-recommender/releases/download/v1.0/movies_with_ids.1.pkl" # <-- PASTE YOUR LINK HERE
+SIMILARITY_URL = "https://github.com/balulingineni03/streamlit-movie-recommender/releases/download/v1.0/similarity.2.pkl" # <-- PASTE YOUR LINK HERE
 
-# --- Download the large file if it doesn't exist ---
-if not os.path.exists(SIMILARITY_FILE_PATH):
-    download_file_from_google_drive(SIMILARITY_FILE_ID, SIMILARITY_FILE_PATH)
+MOVIES_FILE_PATH = "movies_with_ids.pkl"
+SIMILARITY_FILE_PATH = "similarity.pkl"
+
+# --- Download files ---
+download_file(MOVIES_URL, MOVIES_FILE_PATH)
+download_file(SIMILARITY_URL, SIMILARITY_FILE_PATH)
 
 # --- Load Data ---
-# These must be loaded AFTER the download check
 movies_dict = pickle.load(open(MOVIES_FILE_PATH, 'rb'))
 movies = pd.DataFrame(movies_dict)
-# CHANGE THE LINE BACK TO THIS
 similarity = pickle.load(open(SIMILARITY_FILE_PATH, 'rb'))
 
 # --- Streamlit UI ---
@@ -101,17 +68,10 @@ selected_movie_name = st.selectbox(
 )
 if st.button('Recommend'):
     with st.spinner('Finding recommendations...'):
-        names, posters = recommend(selected_movie_name)
+        names, posters = recommend(selected_movie_name, movies, similarity)
         if names:
             cols = st.columns(5)
             for i in range(5):
                 with cols[i]:
                     st.text(names[i])
                     st.image(posters[i])
-
-
-
-
-
-
-
