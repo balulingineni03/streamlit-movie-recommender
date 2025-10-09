@@ -77,7 +77,8 @@ def recommend(movie):
 
 # --- File IDs and Paths ---
 # You only need the File ID from your shareable link
-SIMILARITY_FILE_ID = "14jV6ijNbcq3GoVtYh9eXvinqiAlNbLYK" # <-- PASTE YOUR FILE ID HERE
+SIMILARITY_FILE_ID = "14jV6ijNbcq3GoVtYh9eXvinqiAlNbLYK"
+# <-- PASTE YOUR FILE ID HERE
 SIMILARITY_FILE_PATH = "similarity.pkl"
 MOVIES_FILE_PATH = "movies_with_ids.pkl"
 
@@ -89,7 +90,8 @@ if not os.path.exists(SIMILARITY_FILE_PATH):
 # These must be loaded AFTER the download check
 movies_dict = pickle.load(open(MOVIES_FILE_PATH, 'rb'))
 movies = pd.DataFrame(movies_dict)
-similarity = pickle.load(open("14jV6ijNbcq3GoVtYh9eXvinqiAlNbLYK", 'rb'))
+# CHANGE THE LINE BACK TO THIS
+similarity = pickle.load(open(SIMILARITY_FILE_PATH, 'rb'))
 
 # --- Streamlit UI ---
 st.title('Movie Recommender System')
@@ -106,5 +108,6 @@ if st.button('Recommend'):
                 with cols[i]:
                     st.text(names[i])
                     st.image(posters[i])
+
 
 
